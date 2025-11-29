@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Add New Flashcard</title>
+    <!-- Critical: Disable browser scaling (forces 1:1) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        /* Base reset & body styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 50px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #333;
+            /* Force large base font (affects all rem sizes) */
+            font-size: 24px;
+        }
+
+        /* Heading (HUGE) */
+        h1 {
+            color: white;
+            font-size: 5rem; /* ~80px */
+            margin-bottom: 60px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            text-align: center;
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+
+        /* Form container (WIDE & SPACIOUS) */
+        .form-container {
+            background: white;
+            max-width: 1200px; /* Ultra-wide */
+            width: 100%;
+            margin: 0 auto 50px;
+            padding: 80px;
+            border-radius: 24px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        /* Form groups (MORE SPACING) */
+        .form-group {
+            margin-bottom: 60px;
+        }
+
+        /* Labels (GIANT) */
+        .form-group label {
+            display: block;
+            margin-bottom: 20px;
+            font-size: 2.5rem; /* ~40px */
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        /* Input fields (MASSIVE) */
+        .form-group input {
+            width: 100%;
+            padding: 40px 30px; /* Thick padding */
+            border: 4px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 2.2rem; /* ~35px */
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            /* Prevent input zoom on mobile */
+            font-size: 2.2rem !important;
+        }
+
+        /* Input focus/hover states */
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 8px rgba(102, 126, 234, 0.2);
+            background: white;
+        }
+
+        .form-group input:hover {
+            border-color: #cbd5e1;
+        }
+
+        /* Placeholder (LARGE & READABLE) */
+        .form-group input::placeholder {
+            color: #94a3b8;
+            font-size: 1.8rem; /* ~29px */
+            opacity: 1;
+        }
+
+        /* Submit button (MONSTER SIZE) */
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #556bda 100%);
+            color: white;
+            padding: 40px;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 2.5rem; /* ~40px */
+            font-weight: 700;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #556bda 0%, #4458c8 100%);
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Back link (HUGE BUTTON) */
+        .back-link-container {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .back-link {
+            font-size: 2rem; /* ~32px */
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 30px 60px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            text-decoration: underline;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Required field indicator (BIG & RED) */
+        .form-group label::after {
+            content: "*";
+            color: #dc3545;
+            margin-left: 10px;
+            font-size: 2.8rem;
+        }
+
+        /* Responsive fallback (scale down but keep large) */
+        @media (max-width: 1400px) {
+            body {
+                font-size: 20px;
+            }
+            .form-container {
+                max-width: 90%;
+                padding: 60px;
+            }
+            h1 {
+                font-size: 4rem;
+            }
+            .form-group label {
+                font-size: 2.2rem;
+            }
+            .form-group input {
+                font-size: 2rem;
+                padding: 35px 25px;
+            }
+            .submit-btn {
+                font-size: 2.2rem;
+                padding: 35px;
+            }
+            .back-link {
+                font-size: 1.8rem;
+                padding: 25px 50px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            body {
+                font-size: 18px;
+            }
+            .form-container {
+                padding: 50px 30px;
+            }
+            h1 {
+                font-size: 3.5rem;
+                margin-bottom: 40px;
+            }
+            .form-group {
+                margin-bottom: 45px;
+            }
+            .form-group label {
+                font-size: 2rem;
+                margin-bottom: 15px;
+            }
+            .form-group input {
+                font-size: 1.8rem;
+                padding: 30px 20px;
+            }
+            .submit-btn {
+                font-size: 2rem;
+                padding: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                font-size: 16px;
+                padding: 30px 15px;
+            }
+            h1 {
+                font-size: 3rem;
+            }
+            .form-container {
+                padding: 40px 20px;
+                border-radius: 20px;
+            }
+            .back-link {
+                font-size: 1.6rem;
+                padding: 20px 40px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+
+        /* Disable input zoom on iOS (critical for no-zoom) */
+        input[type="text"],
+        input[type="number"],
+        button {
+            font-size: 2.2rem !important;
+        }
+    </style>
+</head>
+<body>
+<h1>Add New Flashcard</h1>
+
+<div class="form-container">
+    <form th:action="@{/flash/save}" th:object="${flashcard}" method="post">
+        <div class="form-group">
+            <label for="word">Search Word (for image)</label>
+            <input type="text" id="word" th:field="*{word}" required placeholder="e.g., dog, mountain, book">
+        </div>
+
+        <div class="form-group">
+            <label for="englishName">English Name</label>
+            <input type="text" id="englishName" th:field="*{englishName}" required placeholder="e.g., Dog, Mountain, Book">
+        </div>
+
+        <div class="form-group">
+            <label for="chineseName">Chinese Name</label>
+            <input type="text" id="chineseName" th:field="*{chineseName}" required placeholder="e.g., 狗, 山, 书">
+        </div>
+
+        <div class="form-group">
+            <label for="level">Level</label>
+            <input type="number" id="level" th:field="*{level}" min="1" max="10" required placeholder="1-10">
+        </div>
+
+        <button type="submit" class="submit-btn">Save Flashcard</button>
+    </form>
+</div>
+
+<div class="back-link-container">
+    <a th:href="@{/flash}" class="back-link">Back to Levels</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Big Time Manager (Hover Buttons)</title>
+
+  <style>
+    /* Reset all defaults */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      /* No background – inherits from parent iframe */
+    }
+
+    /* Main Container: Hover triggers button visibility */
+    .time-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* Buttons: HIDDEN by default – show on hover */
+    .control-buttons {
+      display: flex;
+      gap: 15px;
+      opacity: 0; /* Invisible by default */
+      transition: opacity 0.3s ease;
+      position: absolute;
+      top: -60px; /* Above the time */
+    }
+
+    /* Show buttons when hovering over time container */
+    .time-container:hover .control-buttons {
+      opacity: 1; /* Fully visible on hover */
+    }
+
+    button {
+      background: #3498db;
+      color: white;
+      border: none;
+      padding: 18px 30px; /* ENLARGED button padding */
+      border-radius: 15px;
+      cursor: pointer;
+      font-size: 24px; /* ENLARGED button text */
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      transition: transform 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .set-btn {
+      background: linear-gradient(45deg, #FF6B6B, #FF9F43);
+      color: white;
+    }
+    .view-btn {
+      background: linear-gradient(45deg, #6BCF77, #1DD1A1);
+      color: white;
+    }
+
+    /* BIG Time Display with beautiful colors */
+    .display-section {
+      text-align: center;
+    }
+
+    .current-time-container {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .main-time {
+      font-size: 8em;
+      font-weight: bold;
+      font-family: 'Courier New', monospace;
+      line-height: 1;
+      text-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      /* Default beautiful gradient */
+      background: linear-gradient(45deg, #FF6B6B, #FFD93D, #6BCF77);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      transition: all 1.5s ease-in-out;
+    }
+
+    .seconds {
+      font-size: 3em;
+      font-family: 'Courier New', monospace;
+      padding-bottom: 0.5em;
+      line-height: 1;
+      /* Default beautiful gradient */
+
+      background: linear-gradient(45deg, #FF6BFF, #FF9F43, #6BCFFF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0.9;
+      transition: all 1.5s ease-in-out;
+    }
+
+    /* Color themes that rotate every 3 minutes */
+    .color-theme-1 .main-time {
+      background: linear-gradient(45deg, #FF6B6B, #FFD93D, #6BCF77);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .color-theme-1 .seconds {
+      background: linear-gradient(45deg, #9B59B6, #E74C3C);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+
+
+    .color-theme-2 .main-time {
+      background: linear-gradient(45deg, #FF9FF3, #F368E0, #FF9F43);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .color-theme-2 .seconds {
+      background: linear-gradient(45deg, #54A0FF, #00D2D3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .color-theme-3 .main-time {
+      background: linear-gradient(45deg, #FDA7DF, #ED4C67, #F79F1F);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .color-theme-3 .seconds {
+      background: linear-gradient(45deg, #A3CB38, #009432);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .color-theme-4 .main-time {
+      background: linear-gradient(45deg, #D980FA, #9980FA, #5758BB);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .color-theme-4 .seconds {
+      background: linear-gradient(45deg, #F8EFBA, #EAB543);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Temporary Messages (alerts) */
+    .temporary-message {
+      font-size: 2.5em; /* ENLARGED message text */
+      font-weight: bold;
+      padding: 20px 35px; /* ENLARGED message padding */
+      border-radius: 15px;
+      margin-bottom: 20px;
+      animation: fadeInOut 3s ease-in-out;
+      position: absolute;
+      top: -150px; /* Adjusted to fit larger message */
+    }
+
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateY(-10px); }
+      20% { opacity: 1; transform: translateY(0); }
+      80% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-10px); }
+    }
+
+    .break {
+      background: linear-gradient(45deg, #FF9F43, #FF6B6B);
+      color: white;
+    }
+    .warning {
+      background: linear-gradient(45deg, #FF9FF3, #F368E0);
+      color: white;
+    }
+    .info {
+      background: linear-gradient(45deg, #6BCF77, #1DD1A1);
+      color: white;
+    }
+    .over {
+      background: linear-gradient(45deg, #9B59B6, #8E44AD);
+      color: white;
+    }
+
+    /* Hidden Elements */
+    .hidden {
+      display: none;
+    }
+
+    /* Input Section (Modal) - FIXED SIZING */
+    .input-section {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 40px; /* ENLARGED padding */
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      z-index: 1001;
+      width: 95%; /* WIDER container */
+      max-width: 600px; /* INCREASED max width */
+    }
+
+    .time-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 25px; /* INCREASED gap between inputs */
+      margin-bottom: 30px; /* INCREASED bottom margin */
+    }
+
+    .input-group {
+      width: 100%;
+    }
+
+    label {
+      font-size: 22px; /* ENLARGED label text */
+      margin-bottom: 10px; /* INCREASED bottom margin */
+      display: block;
+      color: #333;
+    }
+
+    input[type="time"], input[type="number"] {
+      padding: 20px; /* ENLARGED input padding */
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      font-size: 24px; /* ENLARGED input text */
+      width: 100%;
+      height: 60px; /* FIXED input height for consistency */
+    }
+
+    #message {
+      margin-top: 20px; /* INCREASED top margin */
+      font-weight: bold;
+      color: #4CAF50;
+      font-size: 22px; /* ENLARGED message text */
+      text-align: center;
+    }
+
+    /* History Section (Modal) - FIXED SIZING */
+    .history-section {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 40px; /* ENLARGED padding */
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      z-index: 1001;
+      width: 95%; /* WIDER container */
+      max-width: 500px; /* INCREASED max width */
+    }
+
+    .history-item {
+      padding: 25px; /* ENLARGED padding */
+      border-radius: 12px;
+      border-left: 6px solid #3498db; /* THICKER left border */
+      font-size: 24px; /* ENLARGED history text */
+      line-height: 2; /* INCREASED line height for readability */
+    }
+
+    .history-break {
+      border-left-color: #e74c3c;
+      background: #ffeaa7;
+    }
+
+    .history-class-over {
+      border-left-color: #9b59b6;
+      background: #e8d7ff;
+    }
+
+    h3 {
+      margin-bottom: 25px; /* INCREASED bottom margin */
+      color: #333;
+      text-align: center;
+      font-size: 28px; /* ENLARGED heading text */
+    }
+  </style>
+
+</head>
+<body>
+<!-- Main Container: Time + Hover Buttons -->
+<div class="time-container">
+  <!-- Temporary Alerts (Above Buttons) -->
+  <div id="temporaryMessage"></div>
+
+  <!-- Buttons: Hidden by default – show on hover -->
+  <div class="control-buttons">
+    <button class="set-btn" onclick="showInputSection()">⏰ 设置 </button>
+    <button class="view-btn" onclick="toggleHistory()">📊 视图 </button>
+  </div>
+
+  <!-- BIG Time Display (Always Visible) -->
+  <div class="display-section">
+    <div class="current-time-container">
+      <div class="main-time" id="hoursMinutesDisplay">00:00</div>
+      <div class="seconds" id="secondsDisplay">:00</div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden Modals/Elements -->
+<div class="input-section hidden" id="inputSection">
+  <h3>⏰ 上课时间 </h3>
+  <div class="time-inputs">
+    <div class="input-group">
+      <label>休息时间  :</label>
+      <input type="time" id="breakTime" required>
+    </div>
+    <div class="input-group">
+      <label>休息时长（分钟）  :</label>
+      <input type="number" id="breakDuration" min="1" max="60" value="15" required>
+    </div>
+    <div class="input-group">
+      <label>下课时间  :</label>
+      <input type="time" id="classOverTime">
+    </div>
+  </div>
+  <button class="set-btn" onclick="setTimes()">✅ 保存时间 </button>
+  <div id="message"></div>
+</div>
+
+<div class="history-section hidden" id="historySection">
+  <h3>📋 Current Schedule</h3>
+  <div class="history-item" id="historyCurrentSchedule">
+    Break Start: <span id="historyBreakTime">--:--</span><br>
+    Break Duration: <span id="historyBreakDuration">--</span> minutes<br>
+    Class Over: <span id="historyClassOver">--:--</span>
+  </div>
+</div>
+
+<script>
+  let checkInterval;
+  let breakEndTime = null;
+  let historyTimeout = null;
+  let messageTimeout = null;
+  let lastBreakAlert = null;
+  let lastClassEndAlert = null;
+  let isDuringBreak = false;
+  let manualExit = false;
+
+  // ------------------------------
+  // Input Section (Modal)
+  // ------------------------------
+  function showInputSection() {
+    document.getElementById('inputSection').classList.remove('hidden');
+    document.getElementById('message').textContent = '';
+  }
+
+  function hideInputSection() {
+    document.getElementById('inputSection').classList.add('hidden');
+  }
+
+  // ------------------------------
+  // History Section (Modal)
+  // ------------------------------
+  function toggleHistory() {
+    const historySection = document.getElementById('historySection');
+    if (!historySection.classList.contains('hidden')) {
+      historySection.classList.add('hidden');
+      clearTimeout(historyTimeout);
+      return;
+    }
+
+    const breakTime = document.getElementById('breakTime').value;
+    const breakDuration = document.getElementById('breakDuration').value;
+    const classOverTime = document.getElementById('classOverTime').value;
+
+    document.getElementById('historyBreakTime').textContent = breakTime ? formatTimeWithAMPM(breakTime) : 'Not set';
+    document.getElementById('historyBreakDuration').textContent = breakDuration || '15';
+    document.getElementById('historyClassOver').textContent = classOverTime ? formatTimeWithAMPM(classOverTime) : 'Not set';
+
+    updateHistoryColors();
+
+    historySection.classList.remove('hidden');
+    historyTimeout = setTimeout(() => {
+      historySection.classList.add('hidden');
+    }, 5000);
+  }
+
+  function updateHistoryColors() {
+    const historyItem = document.getElementById('historyCurrentSchedule');
+    const now = new Date();
+    const breakTime = document.getElementById('breakTime').value;
+    const classOverTime = document.getElementById('classOverTime').value;
+
+    historyItem.className = 'history-item';
+
+    if (breakTime) {
+      const breakStart = new Date();
+      const [breakHours, breakMinutes] = breakTime.split(':');
+      breakStart.setHours(breakHours, breakMinutes, 0, 0);
+      if (breakEndTime && now >= breakStart && now <= breakEndTime) {
+        historyItem.classList.add('history-break');
+      }
+    }
+
+    if (classOverTime) {
+      const classOver = new Date();
+      const [classHours, classMinutes] = classOverTime.split(':');
+      classOver.setHours(classHours, classMinutes, 0, 0);
+      if (now >= classOver) {
+        historyItem.classList.add('history-class-over');
+      }
+    }
+  }
+
+  // ------------------------------
+  // Time & Message Utilities
+  // ------------------------------
+  function updateCurrentTime() {
+    const now = new Date();
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+
+    document.getElementById('hoursMinutesDisplay').textContent = `${hours}:${minutes}`;
+    document.getElementById('secondsDisplay').textContent = `:${seconds}`;
+  }
+
+  function showTemporaryMessage(message, type = 'info') {
+    const messageEl = document.getElementById('temporaryMessage');
+    messageEl.textContent = message;
+    messageEl.className = `temporary-message ${type}`;
+
+    if (messageTimeout) clearTimeout(messageTimeout);
+    messageTimeout = setTimeout(() => {
+      messageEl.textContent = '';
+      messageEl.className = '';
+    }, 3000);
+  }
+
+  function formatTimeWithAMPM(timeString) {
+    if (!timeString) return '';
+    const [hours, minutes] = timeString.split(':');
+    let h = parseInt(hours);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${minutes} ${ampm}`;
+  }
+
+  // ------------------------------
+  // Schedule Logic
+  // ------------------------------
+  function setTimes() {
+    const breakTime = document.getElementById('breakTime').value;
+    const breakDuration = document.getElementById('breakDuration').value;
+    const classOverTime = document.getElementById('classOverTime').value;
+
+    if (!breakTime) {
+      document.getElementById('message').textContent = '⚠️ Set Break Start Time!';
+      document.getElementById('message').style.color = '#e74c3c';
+      return;
+    }
+
+    breakEndTime = null;
+    lastBreakAlert = null;
+    lastClassEndAlert = null;
+    isDuringBreak = false;
+    manualExit = false;
+
+    const breakStart = new Date();
+    const [bh, bm] = breakTime.split(':');
+    breakStart.setHours(bh, bm, 0, 0);
+    breakEndTime = new Date(breakStart.getTime() + breakDuration * 60000);
+
+    document.getElementById('message').textContent = '✅ Times Saved!';
+    document.getElementById('message').style.color = '#4CAF50';
+    setTimeout(hideInputSection, 1500);
+  }
+
+  function checkTime() {
+    const now = new Date();
+    const breakTime = document.getElementById('breakTime').value;
+    const breakDuration = parseInt(document.getElementById('breakDuration').value) || 15;
+    const classOverTime = document.getElementById('classOverTime').value;
+
+    // Break Alerts
+    if (breakTime) {
+      const breakStart = new Date();
+      const [bh, bm] = breakTime.split(':');
+      breakStart.setHours(bh, bm, 0, 0);
+      const timeToBreak = breakStart - now;
+
+      // 3min before break
+      if (timeToBreak > 0 && timeToBreak <= 180000 && lastBreakAlert !== 'soon') {
+        showTemporaryMessage("⏳ Class ends in 3min!", "warning");
+        lastBreakAlert = 'soon';
+      }
+
+      // Break starts
+      if (timeToBreak <= 0 && timeToBreak > -5000 && lastBreakAlert !== 'start') {
+        isDuringBreak = true;
+        showTemporaryMessage("☕ Break Time!", "break");
+        lastBreakAlert = 'start';
+        // Removed the enterHalfScreen() call here
+      }
+    }
+
+    // Break ends
+    if (breakEndTime) {
+      const timeToBreakOver = breakEndTime - now;
+      if (timeToBreakOver <= 0 && timeToBreakOver > -5000 && lastBreakAlert !== 'over') {
+        showTemporaryMessage("🔔 Break Over!", "info");
+        lastBreakAlert = 'over';
+      }
+    }
+
+    // Class Over Alerts
+    if (classOverTime) {
+      const classOver = new Date();
+      const [ch, cm] = classOverTime.split(':');
+      classOver.setHours(ch, cm, 0, 0);
+      const timeToClassOver = classOver - now;
+
+      // 3min before class ends
+      if (timeToClassOver > 0 && timeToClassOver <= 180000 && lastClassEndAlert !== 'soon') {
+        showTemporaryMessage("⏰ Class ends in 3min!", "warning");
+        lastClassEndAlert = 'soon';
+      }
+
+      // Class ends
+      if (timeToClassOver <= 0 && timeToClassOver > -5000 && lastClassEndAlert !== 'over') {
+        showTemporaryMessage("👋 Class Over!", "over");
+        lastClassEndAlert = 'over';
+      }
+    }
+
+    updateHistoryColors();
+  }
+
+  // ------------------------------
+  // Initialize
+  // ------------------------------
+  document.addEventListener('DOMContentLoaded', function() {
+    updateCurrentTime();
+    setInterval(updateCurrentTime, 1000);
+    checkTime();
+    checkInterval = setInterval(checkTime, 1000);
+  });
+
+  window.addEventListener('unload', function() {
+    if (checkInterval) clearInterval(checkInterval);
+  });
+</script>
+</body>
+</html>

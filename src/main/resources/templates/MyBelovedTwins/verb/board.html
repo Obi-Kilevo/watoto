@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>英语单词建造者</title>
+    <!-- YOUR EXACT SAME STYLES - ONLY MODIFIED FULLSCREEN IMAGE STYLES -->
+    <style>
+        /* ALL YOUR ORIGINAL STYLES EXACTLY AS THEY WERE - KEEP EVERYTHING */
+        :root {
+            --primary: #2196F3;
+            --primary-dark: #1976D2;
+            --secondary: #FFC107;
+            --secondary-dark: #FF8F00;
+            --success: #4CAF50;
+            --danger: #f44336;
+            --warning: #FF9800;
+            --dark: #2C3E50;
+            --light: #ECF0F1;
+            --gold: #d4af37;
+            --border-radius: 16px;
+            --shadow: 0 8px 25px rgba(0,0,0,0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --vowel-color: #ff69b4; /* Good pink color for vowels */
+            --clicked-color: #81c784; /* Soft green for first click */
+            --double-clicked-color: #ffeb3b; /* Beautiful yellow for second click */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 30px;
+            color: var(--dark);
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .content-area {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            padding: 40px; /* Reduced top padding */
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+        }
+
+        .main-title {
+            text-align: center;
+            color: white;
+            font-size: 3.5rem;
+            margin-bottom: 40px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #FFD700, #FF6B6B, #4ECDC4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 1100;
+            letter-spacing: 2px;
+        }
+
+        .kids-score-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px; /* Increased gap */
+            margin: 0 0 40px 0; /* Remove top margin, keep bottom */
+        }
+
+        .kid-box {
+            background: linear-gradient(145deg, #ffffff, #f8f9fa);
+            border: 3px solid transparent;
+            border-radius: var(--border-radius);
+            padding: 60px; /* Increased padding */
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            border-image: linear-gradient(45deg, var(--primary), var(--secondary)) 1;
+            min-height: 280px; /* Added minimum height */
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* Center content vertically */
+        }
+
+        .kid-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: var(--transition);
+        }
+
+        .kid-box:hover::before {
+            left: 100%;
+        }
+
+        .kid-box:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .kid-name {
+            font-size: 4.9rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 35px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .kid-name::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+
+        .kid-balance {
+            font-size: 5.0rem;
+            font-weight: 800;
+            color: var(--gold);
+            margin: 35px 0;
+            background: linear-gradient(45deg, #d4af37, #f7ef8a, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            white-space: nowrap;
+        }
+
+        .level-section {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 15px 25px;
+            border-radius: var(--border-radius);
+            margin: 30px 0;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .level-section h2, .level-section h3 {
+            color: white;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .letters-remaining {
+            background: linear-gradient(135deg, var(--success), #45a049);
+            color: white;
+            font-weight: 800;
+            font-size: 3.5rem;
+            margin: 30px 0;
+            padding: 30px;
+            text-align: center;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            animation: pulse 2s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .current-word-section {
+            background: var(--light);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            margin: 30px 0;
+            border-left: 6px solid var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .current-word-display {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            text-align: center;
+            border: 3px dashed var(--primary);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .validation-result {
+            font-size: 2.5rem;
+            margin-left: 15px;
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 60%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            80% { transform: translateY(-5px); }
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, var(--danger), #d32f2f);
+            color: white;
+            font-weight: 700;
+            margin: 25px 0;
+            font-size: 1.4rem;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .api-images-container {
+            margin: 30px 0;
+        }
+
+        .api-images-container h3 {
+            color: var(--success);
+            margin-bottom: 20px;
+            font-size: 1.6rem;
+        }
+
+        .api-image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .api-image-wrapper {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .api-image {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border: 3px solid var(--success);
+            border-radius: 12px;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+
+        .api-image:hover {
+            transform: scale(1.08) rotate(2deg);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .view-fullscreen-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            opacity: 0;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .api-image-wrapper:hover .view-fullscreen-btn {
+            opacity: 1;
+            transform: translateY(-5px);
+        }
+
+        .view-fullscreen-btn:hover {
+            background: var(--primary);
+            transform: translateY(-5px) scale(1.1);
+        }
+
+        /* FULLSCREEN IMAGE STYLES - MODIFIED TO BE LARGER */
+        .fullscreen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            padding: 20px; /* Reduced padding to use more screen space */
+        }
+
+        .fullscreen-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .fullscreen-image {
+            max-width: 95vw; /* Use 95% of viewport width (up from default) */
+            max-height: 95vh; /* Use 95% of viewport height (up from default) */
+            width: auto;
+            height: auto;
+            object-fit: contain; /* Ensure full image is visible without cropping */
+            border-radius: var(--border-radius);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+            transform: scale(0.95); /* Slightly larger initial scale */
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fullscreen-overlay.active .fullscreen-image {
+            transform: scale(1); /* Full scale when active */
+        }
+
+        .close-fullscreen-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            box-shadow: 0 4px 15px rgba(244, 67, 54, 0.4);
+        }
+
+        .close-fullscreen-btn:hover {
+            background: #d32f2f;
+            transform: rotate(90deg) scale(1.1);
+            box-shadow: 0 6px 20px rgba(244, 67, 54, 0.6);
+        }
+
+        /* Fullscreen navigation arrows */
+        .fullscreen-nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .fullscreen-overlay.active .fullscreen-nav-arrow {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .fullscreen-nav-arrow:hover {
+            background: var(--primary);
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.5);
+        }
+
+        .prev-arrow {
+            left: 30px;
+        }
+
+        .next-arrow {
+            right: 30px;
+        }
+
+        /* Hide arrows when only one image */
+        .fullscreen-overlay.single-image .fullscreen-nav-arrow {
+            opacity: 0 !important;
+            visibility: hidden !important;
+        }
+
+        .default-img {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 3px solid #dee2e6;
+            border-radius: var(--border-radius);
+            color: #6c757d;
+            padding: 50px;
+            text-align: center;
+            font-size: 1.3rem;
+            margin: 25px 0;
+            box-shadow: var(--shadow);
+        }
+
+        .assign-buttons {
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .assign-btn {
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+            color: var(--dark);
+            font-weight: 700;
+            margin: 0 12px;
+            font-size: 1.3rem;
+            padding: 18px 32px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .assign-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: var(--transition);
+        }
+
+        .assign-btn:hover::before {
+            left: 100%;
+        }
+
+        .assign-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(255, 193, 7, 0.4);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 50px;
+            /*padding: 15px 25px;*/
+            padding: 25px 25px;
+            transition: var(--transition);
+            font-weight: 600;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            font-size: 3.1rem;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: var(--transition);
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        button:not(:disabled):hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #45a049);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #F57C00);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #d32f2f);
+            color: white;
+        }
+
+        .keyboard-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            padding: 45px;
+            width: 731px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .letter-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            width: 100%;
+        }
+
+        .letter-form {
+            display: contents;
+        }
+
+        .letter-form button {
+            padding: 22px 12px;
+            font-size: 4.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            transition: var(--transition);
+            min-height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .letter-form button:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 8px 20px rgba(33, 150, 243, 0.4);
+        }
+
+        /* Keyboard letter click styles */
+        .letter-form button.clicked-once {
+            background: linear-gradient(135deg, var(--clicked-color), #66bb6a) !important;
+            color: white !important;
+            border-color: var(--clicked-color) !important;
+            animation: glow-soft 1.5s infinite alternate;
+        }
+
+        .letter-form button.clicked-twice {
+            background: linear-gradient(135deg, var(--double-clicked-color), #fdd835) !important;
+            color: var(--dark) !important;
+            border-color: var(--double-clicked-color) !important;
+            animation: glow-yellow 1.5s infinite alternate;
+        }
+
+        @keyframes glow-soft {
+            from { box-shadow: 0 0 10px var(--clicked-color); }
+            to { box-shadow: 0 0 20px var(--clicked-color); }
+        }
+
+        @keyframes glow-yellow {
+            from { box-shadow: 0 0 10px var(--double-clicked-color); }
+            to { box-shadow: 0 0 25px var(--double-clicked-color); }
+        }
+
+        .used-letter {
+            background: linear-gradient(135deg, var(--danger), #d32f2f) !important;
+            color: white !important;
+            border-color: var(--danger) !important;
+            animation: glow-red 1.5s infinite alternate;
+        }
+
+        .repeated-letter {
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-dark)) !important;
+            color: var(--dark) !important;
+            border-color: var(--secondary) !important;
+            animation: glow-gold 1s infinite alternate;
+        }
+
+        @keyframes glow-red {
+            from { box-shadow: 0 0 10px var(--danger); }
+            to { box-shadow: 0 0 20px var(--danger); }
+        }
+
+        @keyframes glow-gold {
+            from { box-shadow: 0 0 10px var(--secondary); }
+            to { box-shadow: 0 0 25px var(--secondary); }
+        }
+
+        .case-toggle {
+            grid-column: span 4;
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+            font-size: 1.4rem;
+            padding: 20px;
+            margin-top: 15px;
+            border-radius: 12px;
+        }
+
+        .history-btn {
+            background: linear-gradient(135deg, var(--success), #45a049);
+            color: white;
+            font-size: 3rem; /* Increased from 1.2rem */
+            padding: 15px 30px; /* Increased from 15px 30px */
+            margin-top: 30px; /* Increased spacing */
+            width: 100%;
+            border-radius: 12px;
+            /*min-height: 70px; !* Added minimum height *!*/
+        }
+
+        .clean-scores-btn {
+            background: linear-gradient(135deg, var(--danger), #d32f2f);
+            color: white;
+        }
+
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+
+            .keyboard-container {
+                position: static;
+                order: -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .kids-score-container {
+                grid-template-columns: 1fr;
+            }
+
+            .letter-board {
+                grid-template-columns: repeat(6, 1fr);
+            }
+
+            .case-toggle {
+                grid-column: span 6;
+            }
+
+            .main-title {
+                font-size: 2.5rem;
+            }
+
+            .fullscreen-nav-arrow {
+                width: 50px;
+                height: 50px;
+                font-size: 1.8rem;
+            }
+        }
+
+        .level-section h2, .level-section h3 {
+            color: white;
+            margin-bottom: 20px; /* Increased spacing */
+            position: relative;
+            z-index: 1;
+            font-size: 2.5rem; /* Added font size */
+        }
+
+        .level-section h2 {
+            font-size: 3rem; /* Larger for level number */
+        }
+
+        .level-section h3 {
+            font-size: 2.2rem; /* Larger for target */
+        }
+
+        /* Vowel styling */
+        .vowel {
+            color: var(--vowel-color) !important;
+            font-weight: 800 !important;
+        }
+
+        .letter-form button.vowel {
+            color: var(--vowel-color) !important;
+            border-color: var(--vowel-color) !important;
+        }
+
+        .letter-form button.vowel:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--vowel-color), #ff1493) !important;
+            color: white !important;
+        }
+
+        .letter-form button.vowel.used-letter,
+        .letter-form button.vowel.repeated-letter {
+            color: white !important;
+        }
+
+        /* Override vowel styles for clicked states */
+        .letter-form button.vowel.clicked-once,
+        .letter-form button.vowel.clicked-twice {
+            color: inherit !important;
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        .section {
+            position: absolute;
+            left: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1000px; /* Even wider */
+            height: 800px; /* Even taller */
+            z-index: 100;
+            background: transparent;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: visible;
+            border: none;
+        }
+
+        .section iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 0;
+            background: transparent;
+            pointer-events: auto;
+            transform: scale(2.2); /* Much bigger scaling */
+            transform-origin: center center;
+        }
+
+
+        /*.sect {*/
+        /*    position: absolute;*/
+        /*    right: 40px; !* Changed from left to right *!*/
+        /*    bottom: 40px; !* Changed from top: 50% *!*/
+        /*    transform: none; !* Remove translateY *!*/
+        /*    width: 300px; !* Smaller width for button *!*/
+        /*    height: 150px; !* Smaller height for button *!*/
+        /*    z-index: 100;*/
+        /*    background: transparent;*/
+        /*    overflow: visible;*/
+        /*    border: none;*/
+        /*}*/
+
+        /*.sect iframe {*/
+        /*    width: 100%;*/
+        /*    height: 100%;*/
+        /*    border: none;*/
+        /*    background: transparent;*/
+        /*    pointer-events: auto;*/
+        /*}*/
+
+
+        .sect {
+            position: absolute;
+            right: 40px;
+            bottom: 40px;
+            width: auto;
+            height: auto;
+            z-index: 99999;
+            background: transparent;
+            pointer-events: auto;
+
+
+
+        }
+
+
+
+    </style>
+</head>
+<body>
+
+
+
+<div class="sect">
+    <button class="super-button" onclick="goPlus()">等级  </button>
+</div>
+
+<script>
+    function goPlus() {
+        window.location.href = "http://localhost:2000/flash";
+    }
+</script>
+
+
+
+<div class="section">
+    <iframe src="http://localhost:2000/times/schedule"></iframe>
+</div>
+<div class="app-container">
+    <div class="content-area">
+        <div class="kids-score-container">
+            <div class="kid-box">
+                <h3 class="kid-name" th:text="${kid1Name}"></h3>
+                <div class="kid-balance">💰 <span th:text="${kid1WordCount * 100}"></span> 元</div>
+                <form th:action="@{/verb/kid1History}" method="get">
+                    <button type="submit" class="history-btn">查看历史</button>
+                </form>
+            </div>
+
+            <div class="kid-box">
+                <h3 class="kid-name" th:text="${kid2Name}"></h3>
+                <div class="kid-balance">💰 <span th:text="${kid2WordCount * 100}"></span> 元</div>
+                <form th:action="@{/verb/kid2History}" method="get">
+                    <button type="submit" class="history-btn">查看历史</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="level-section">
+            <h2>关卡: <span th:text="${currentLevel}"></span> | 目标: <span th:text="${targetLength}"></span> 个字母</h2>
+        </div>
+
+        <div class="letters-remaining">
+            剩余字母: <span id="remainingLetters" th:text="${targetLength - currentWord.length}"></span> 个
+        </div>
+
+        <div class="current-word-section">
+            <h2>当前单词:</h2>
+            <div class="current-word-display">
+                <span id="currentWordDisplay" th:text="${currentWord}"></span>
+                <span class="validation-result" th:text="${validationResult}"></span>
+            </div>
+
+            <div th:if="${errorMessage}" class="error-message" th:text="${errorMessage}"></div>
+
+            <div th:if="${validationResult == '✅' and not #lists.isEmpty(apiImages)}" class="api-images-container">
+                <h3>相关图片:</h3>
+                <div class="api-image-grid">
+                    <div th:each="imageUrl, index : ${apiImages}" class="api-image-wrapper">
+                        <img th:src="${imageUrl}" alt="API Image" class="api-image" th:data-img="${imageUrl}" th:data-index="${index.index}">
+                        <button class="view-fullscreen-btn" title="查看全屏">📱</button>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${validationResult == '✅' and #lists.isEmpty(apiImages)}">
+                <div class="default-img">
+                    没有找到 '<span th:text="${currentWord}"></span>' 的图片
+                </div>
+            </div>
+
+            <div class="assign-buttons" th:if="${validationResult == '✅'}">
+                <form th:action="@{/verb/assignToKid1}" method="post" style="display: inline;" class="assign-form">
+                    <button type="submit" class="assign-btn" th:text="|分配给 ${kid1Name}|"></button>
+                </form>
+                <form th:action="@{/verb/assignToKid2}" method="post" style="display: inline;" class="assign-form">
+                    <button type="submit" class="assign-btn" th:text="|分配给 ${kid2Name}|"></button>
+                </form>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <form th:action="@{/verb/rub}" method="post">
+                <button type="submit" class="btn-warning">擦字</button>
+            </form>
+            <form th:action="@{/verb/reset}" method="post">
+                <button type="submit" class="btn-primary">重置</button>
+            </form>
+            <form th:action="@{/verb/nextLevel}" method="post">
+                <button type="submit" class="btn-success">下一关</button>
+            </form>
+            <form th:action="@{/verb/previousLevel}" method="post">
+                <button type="submit" class="btn-primary">上一关</button>
+            </form>
+            <form th:action="@{/verb/cleanScores}" method="post">
+                <button type="submit" class="btn-danger">清除分数</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="keyboard-container">
+        <div class="letter-board" id="letterBoard"></div>
+    </div>
+</div>
+
+<!-- Fullscreen Image Overlay -->
+<div class="fullscreen-overlay" id="fullscreenOverlay">
+    <button class="fullscreen-nav-arrow prev-arrow" id="prevImageBtn">←</button>
+    <img src="" alt="Fullscreen Image" class="fullscreen-image" id="fullscreenImage">
+    <button class="fullscreen-nav-arrow next-arrow" id="nextImageBtn">→</button>
+    <button class="close-fullscreen-btn" id="closeFullscreenBtn">✕</button>
+</div>
+
+<h1 class="main-title">建造英语单词!</h1>
+
+<script th:inline="javascript">
+    let isLowerCase = localStorage.getItem('keyboardCase') === 'true';
+    const letters = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'];
+    const vowels = ['A', 'E', 'I', 'O', 'U']; // Define vowels
+    const currentWord = /*[[${currentWord}]]*/ '';
+    const targetLength = /*[[${targetLength}]]*/ 2;
+    const validationResult = /*[[${validationResult}]]*/ '';
+    const board = document.getElementById('letterBoard');
+    const remainingLettersSpan = document.getElementById('remainingLetters');
+    const currentWordDisplay = document.getElementById('currentWordDisplay');
+    const fullscreenOverlay = document.getElementById('fullscreenOverlay');
+    const fullscreenImage = document.getElementById('fullscreenImage');
+    const closeFullscreenBtn = document.getElementById('closeFullscreenBtn');
+    const prevImageBtn = document.getElementById('prevImageBtn');
+    const nextImageBtn = document.getElementById('nextImageBtn');
+
+    // Get all image URLs from Thymeleaf
+    const allImageUrls = /*[[${apiImages}]]*/ [];
+    let currentFullscreenIndex = 0;
+
+    // Track letter click counts (persists across page loads but resets on assign)
+    let letterClickCounts = JSON.parse(localStorage.getItem('letterClickCounts')) || {};
+    // Initialize counts for all letters if not exists
+    letters.forEach(letter => {
+        if (letterClickCounts[letter] === undefined) {
+            letterClickCounts[letter] = 0;
+        }
+    });
+
+    // Save click counts to localStorage
+    function saveLetterClickCounts() {
+        localStorage.setItem('letterClickCounts', JSON.stringify(letterClickCounts));
+    }
+
+    // Reset keyboard to default (clear click states)
+    function resetKeyboardToDefault() {
+        letterClickCounts = {};
+        letters.forEach(letter => {
+            letterClickCounts[letter] = 0;
+        });
+        saveLetterClickCounts();
+        createKeyboard(); // Rebuild keyboard with default styles
+    }
+
+    // Function to check if a character is a vowel
+    function isVowel(char) {
+        return vowels.includes(char.toUpperCase());
+    }
+
+    // Style the current word with pink vowels
+    function styleCurrentWord() {
+        if (!currentWordDisplay) return;
+
+        const word = currentWordDisplay.textContent;
+        let styledWord = '';
+
+        for (let char of word) {
+            if (isVowel(char)) {
+                styledWord += `<span class="vowel">${char}</span>`;
+            } else {
+                styledWord += char;
+            }
+        }
+
+        currentWordDisplay.innerHTML = styledWord;
+    }
+
+    function updateRemainingLetters() {
+        const currentLength = currentWord.length;
+        const remaining = targetLength - currentLength;
+        remainingLettersSpan.textContent = remaining;
+    }
+
+    updateRemainingLetters();
+    styleCurrentWord(); // Apply styling to current word on page load
+
+    const countLetterOccurrences = (letter) => {
+        const displayLetter = isLowerCase ? letter.toLowerCase() : letter;
+        return currentWord.split('').filter(char => char === displayLetter).length;
+    };
+
+    function createKeyboard() {
+        board.innerHTML = '';
+
+        letters.forEach(letter => {
+            const form = document.createElement('form');
+            form.method = 'post';
+            form.action = '/verb/addLetter';
+            form.className = 'letter-form';
+
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'letter';
+            input.value = isLowerCase ? letter.toLowerCase() : letter;
+
+            const button = document.createElement('button');
+            button.type = 'submit';
+            button.textContent = isLowerCase ? letter.toLowerCase() : letter;
+            button.dataset.letter = letter; // Store original letter for click tracking
+
+            // Add vowel class if the letter is a vowel
+            if (isVowel(letter)) {
+                button.classList.add('vowel');
+            }
+
+            // Add click count classes
+            const clickCount = letterClickCounts[letter];
+            if (clickCount === 1) {
+                button.classList.add('clicked-once');
+            } else if (clickCount >= 2) {
+                button.classList.add('clicked-twice');
+            }
+
+            const usageCount = countLetterOccurrences(letter);
+            if (usageCount === 1) button.classList.add('used-letter');
+            else if (usageCount >= 2) button.classList.add('repeated-letter');
+            if (currentWord.length >= targetLength) button.disabled = true;
+
+            // Add click handler to track clicks
+            button.addEventListener('click', function() {
+                const letter = this.dataset.letter;
+                letterClickCounts[letter] = (letterClickCounts[letter] || 0) + 1;
+                saveLetterClickCounts();
+
+                // Update button style immediately for visual feedback
+                this.classList.remove('clicked-once', 'clicked-twice');
+                if (letterClickCounts[letter] === 1) {
+                    this.classList.add('clicked-once');
+                } else if (letterClickCounts[letter] >= 2) {
+                    this.classList.add('clicked-twice');
+                }
+            });
+
+            form.appendChild(input);
+            form.appendChild(button);
+            board.appendChild(form);
+        });
+
+        const toggleForm = document.createElement('form');
+        toggleForm.className = 'letter-form';
+        toggleForm.style.gridColumn = 'span 4';
+
+        const toggleButton = document.createElement('button');
+        toggleButton.type = 'button';
+        toggleButton.className = 'case-toggle';
+        toggleButton.textContent = isLowerCase ? 'ABC' : 'abc';
+        toggleButton.onclick = toggleCase;
+
+        toggleForm.appendChild(toggleButton);
+        board.appendChild(toggleForm);
+    }
+
+    function toggleCase() {
+        isLowerCase = !isLowerCase;
+        localStorage.setItem('keyboardCase', isLowerCase);
+        createKeyboard();
+    }
+
+    // Fullscreen image functionality
+    function initFullscreenImages() {
+        const viewButtons = document.querySelectorAll('.view-fullscreen-btn');
+
+        viewButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const imgElement = this.parentElement.querySelector('.api-image');
+                const imgSrc = imgElement.dataset.img;
+                currentFullscreenIndex = parseInt(imgElement.dataset.index);
+
+                // Update overlay state
+                fullscreenImage.src = imgSrc;
+                fullscreenOverlay.classList.add('active');
+
+                // Show/hide arrows based on number of images
+                if (allImageUrls.length <= 1) {
+                    fullscreenOverlay.classList.add('single-image');
+                } else {
+                    fullscreenOverlay.classList.remove('single-image');
+                }
+
+                document.body.style.overflow = 'hidden'; // Prevent body scrolling
+            });
+        });
+
+        // Previous image navigation
+        prevImageBtn.addEventListener('click', function() {
+            currentFullscreenIndex = (currentFullscreenIndex - 1 + allImageUrls.length) % allImageUrls.length;
+            fullscreenImage.src = allImageUrls[currentFullscreenIndex];
+            // Add transition effect
+            fullscreenImage.style.opacity = '0.5';
+            setTimeout(() => {
+                fullscreenImage.style.opacity = '1';
+            }, 100);
+        });
+
+        // Next image navigation
+        nextImageBtn.addEventListener('click', function() {
+            currentFullscreenIndex = (currentFullscreenIndex + 1) % allImageUrls.length;
+            fullscreenImage.src = allImageUrls[currentFullscreenIndex];
+            // Add transition effect
+            fullscreenImage.style.opacity = '0.5';
+            setTimeout(() => {
+                fullscreenImage.style.opacity = '1';
+            }, 100);
+        });
+
+        // Close fullscreen
+        closeFullscreenBtn.addEventListener('click', closeFullscreen);
+        fullscreenOverlay.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeFullscreen();
+            }
+        });
+
+        // Close with ESC key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && fullscreenOverlay.classList.contains('active')) {
+                closeFullscreen();
+            }
+        });
+
+        // Keyboard navigation for fullscreen
+        document.addEventListener('keydown', function(e) {
+            if (!fullscreenOverlay.classList.contains('active')) return;
+
+            if (e.key === 'ArrowLeft') {
+                prevImageBtn.click();
+            } else if (e.key === 'ArrowRight') {
+                nextImageBtn.click();
+            }
+        });
+    }
+
+    function closeFullscreen() {
+        fullscreenOverlay.classList.remove('active');
+        fullscreenOverlay.classList.remove('single-image');
+        fullscreenImage.src = '';
+        document.body.style.overflow = ''; // Restore body scrolling
+    }
+
+    // Reset click counts when reset button is clicked
+    document.querySelectorAll('form[action="/verb/reset"] button').forEach(button => {
+        button.addEventListener('click', function() {
+            resetKeyboardToDefault();
+        });
+    });
+
+    // Reset keyboard to default when assigning to student
+    document.querySelectorAll('.assign-form').forEach(form => {
+        form.addEventListener('submit', function() {
+            resetKeyboardToDefault();
+            // Save scroll position before submission
+            sessionStorage.setItem('scrollPosition', window.scrollY.toString());
+        });
+    });
+
+    // Initialize
+    createKeyboard();
+    initFullscreenImages();
+
+    // Save scroll position before any navigation or refresh
+    function saveScrollPosition() {
+        sessionStorage.setItem('scrollPosition', window.pageYOffset || document.documentElement.scrollTop);
+    }
+
+    // Restore scroll position when page loads
+    function restoreScrollPosition() {
+        const savedPosition = sessionStorage.getItem('scrollPosition');
+        if (savedPosition !== null) {
+            setTimeout(() => {
+                window.scrollTo(0, parseInt(savedPosition));
+                sessionStorage.removeItem('scrollPosition'); // Clear after restore
+            }, 100);
+        }
+    }
+
+    // Save scroll position before page refreshes
+    window.addEventListener('beforeunload', () => {
+        sessionStorage.setItem('scrollPosition', window.scrollY.toString());
+    });
+
+    // Restore scroll position when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+        const savedPosition = sessionStorage.getItem('scrollPosition');
+        if (savedPosition) {
+            setTimeout(() => {
+                window.scrollTo(0, parseInt(savedPosition));
+            }, 100);
+        }
+    });
+
+    // Save position when any button is clicked
+    document.addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON' || e.target.closest('button')) {
+            sessionStorage.setItem('scrollPosition', window.scrollY.toString());
+        }
+    });
+</script>
+</body>
+</html>

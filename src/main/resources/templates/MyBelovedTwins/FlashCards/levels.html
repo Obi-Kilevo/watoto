@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>闪卡学习 - 选择级别</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            font-family: 'Comic Sans MS', 'YouYuan', 'Microsoft YaHei', cursive;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        /* Custom Path Button - Top Left */
+        .custom-path-btn {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            padding: 20px 40px;
+            font-size: 2rem;
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(68, 160, 141, 0.3);
+            border: 6px solid white;
+            z-index: 1000;
+        }
+
+        .custom-path-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(68, 160, 141, 0.4);
+            text-decoration: none;
+            color: white;
+        }
+
+        /* Add New Card Button - Bottom Right */
+        .add-button-large {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            padding: 30px 70px;
+            font-size: 3rem;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            color: white;
+            text-decoration: none;
+            border-radius: 60px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 15px 35px rgba(255,107,107,0.4);
+            border: 8px solid white;
+            z-index: 1000;
+        }
+
+        .add-button-large:hover {
+            transform: translateY(-8px) scale(1.08);
+            box-shadow: 0 25px 50px rgba(255,107,107,0.5);
+            text-decoration: none;
+            color: white;
+        }
+
+        h1 {
+            font-size: 5rem;
+            color: #ff6b6b;
+            margin-bottom: 60px;
+            text-shadow: 4px 4px 0 #ffd166;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: bounce 2s infinite;
+        }
+
+        .level-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 70px;
+            justify-content: center;
+            padding: 50px;
+            margin-bottom: 80px;
+        }
+
+        /* EXTRA EXTRA LARGE Level Cards - 3x bigger than original */
+        .level-card {
+            width: 600px; /* Much larger - 3x the original 220px */
+            height: 600px; /* Much larger - 3x the original 220px */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 80px;
+            text-decoration: none;
+            font-size: 7rem; /* Much larger font */
+            font-weight: bold;
+            transition: all 0.4s ease;
+            box-shadow: 0 40px 90px rgba(0,0,0,0.4);
+            border: 20px solid white; /* Much thicker border */
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-card:before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(45deg);
+            transition: all 0.6s ease;
+        }
+
+        .level-card:hover {
+            transform: scale(1.2) rotate(5deg);
+            box-shadow: 0 60px 120px rgba(0,0,0,0.5);
+            text-decoration: none;
+            color: white;
+        }
+
+        .level-card:hover:before {
+            transform: rotate(45deg) translate(50%, 50%);
+        }
+
+        .level-number {
+            font-size: 12rem; /* Much larger number */
+            color: #ffd166;
+            text-shadow: 6px 6px 0 #ff6b6b;
+        }
+
+        .level-text {
+            font-size: 4.5rem; /* Much larger text */
+            margin-top: 30px;
+            color: white;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 60px; /* Larger sparkles */
+            height: 60px;
+            background: #ffd166;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .level-card:hover .sparkle {
+            animation: sparkle 0.8s ease-out;
+        }
+
+        @keyframes sparkle {
+            0% { transform: translate(0, 0) scale(0); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1); opacity: 0; }
+        }
+
+
+        @media (max-width: 768px) {
+            .level-card {
+                width: 400px;
+                height: 400px;
+            }
+            .level-number {
+                font-size: 8rem;
+            }
+            .level-text {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Custom Path Button - Top Left -->
+<a th:href="@{/verb/board}" class="custom-path-btn">
+    🚀 我的路径
+</a>
+
+<!-- Add New Card Button - Bottom Right -->
+<a th:href="@{/flash/add}" class="add-button-large">
+    ✨ 添加新闪卡 ✨
+</a>
+
+<div class="container floating">
+    <h1>🎮 选择学习级别 🎮</h1>
+
+    <div class="level-container">
+        <a th:each="level : ${levels}"
+           th:href="@{/flash/level/__${level}__}"
+           class="level-card">
+            <div class="level-number" th:text="${level}"></div>
+            <div class="level-text">级别</div>
+            <div class="sparkle" style="--tx: -150px; --ty: -150px;"></div>
+            <div class="sparkle" style="--tx: 150px; --ty: -150px;"></div>
+            <div class="sparkle" style="--tx: -150px; --ty: 150px;"></div>
+            <div class="sparkle" style="--tx: 150px; --ty: 150px;"></div>
+        </a>
+    </div>
+</div>
+</body>
+</html>

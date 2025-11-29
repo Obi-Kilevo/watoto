@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Flashcard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 1.8rem; /* Base font 2x larger */
+            margin: 0;
+        }
+
+        h1 {
+            color: white;
+            font-size: 5rem; /* Massive heading */
+            margin-bottom: 40px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+
+        .form-container {
+            background: white;
+            padding: 80px; /* 4x more padding */
+            border-radius: 20px;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.25);
+            width: 100%;
+            max-width: 1600px; /* 4x wider than original 400px (adjusted from 500px) */
+            margin: 20px auto;
+        }
+
+        .form-group {
+            margin-bottom: 50px; /* More spacing between fields */
+        }
+
+        label {
+            display: block;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #222;
+            font-size: 2.2rem; /*巨型标签*/
+        }
+
+        input, select {
+            width: 100%;
+            padding: 35px; /* 4x larger input padding */
+            border: 3px solid #ddd; /* Thicker border */
+            border-radius: 12px;
+            font-size: 2.5rem; /* 4x larger input text */
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        /* Hover/focus effects */
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn {
+            padding: 30px 60px; /* 4x larger button padding */
+            border: none;
+            border-radius: 12px;
+            font-size: 2.2rem; /* 4x larger button text */
+            cursor: pointer;
+            margin-right: 30px;
+            min-width: 300px; /* 4x wider buttons */
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #556bda;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(108, 117, 125, 0.4);
+        }
+
+        /* Responsive fallback (scales down on small screens) */
+        @media (max-width: 1800px) {
+            .form-container {
+                max-width: 90%;
+                padding: 60px;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .form-container {
+                padding: 40px;
+                max-width: 95%;
+            }
+
+            h1 {
+                font-size: 3.5rem;
+            }
+
+            label {
+                font-size: 1.8rem;
+            }
+
+            input, select {
+                padding: 25px;
+                font-size: 2rem;
+            }
+
+            .btn {
+                padding: 25px 50px;
+                font-size: 1.8rem;
+                min-width: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 30px;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            label {
+                font-size: 1.5rem;
+            }
+
+            input, select {
+                padding: 20px;
+                font-size: 1.6rem;
+            }
+
+            .btn {
+                padding: 20px 40px;
+                font-size: 1.5rem;
+                min-width: 200px;
+                margin-bottom: 20px;
+                width: 100%;
+            }
+
+            /* Stack buttons on mobile */
+            .form-group:last-child {
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<h1>Edit Flashcard</h1>
+
+<div class="form-container">
+    <form th:action="@{/flash/update/{id}(id=${flashcard.id})}" th:object="${flashcard}" method="post">
+        <!-- MANDATORY HIDDEN ID (inside form) -->
+        <input type="hidden" th:field="*{id}" />
+
+        <div class="form-group">
+            <label for="word">Word:</label>
+            <input type="text" id="word" th:field="*{word}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="englishName">English Name:</label>
+            <input type="text" id="englishName" th:field="*{englishName}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="chineseName">Chinese Name:</label>
+            <input type="text" id="chineseName" th:field="*{chineseName}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="level">Level:</label>
+            <select id="level" th:field="*{level}" required>
+                <option th:each="l : ${#numbers.sequence(1, 10)}" th:value="${l}" th:text="'Level ' + ${l}"></option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Update Flashcard</button>
+            <a th:href="@{/flash/level/{level}(level=${flashcard.level})}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.querySelector('form').addEventListener('submit', () => {
+        console.log('Form submitted!');
+    });
+</script>
+</body>
+</html>
